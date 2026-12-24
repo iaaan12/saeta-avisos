@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.env
+.env.test.local
+.saeta-test-encryption-key
+prisma/dev.db
+prisma/dev.db-journal
+*.js
+*.js.map
+*.d.ts
+!prisma/schema.prisma
+
+# Scratch local scripts/files from manual investigations
+/get-captcha.ts
+/submit-captcha.ts
+/test-*.ts
+/test-*.png
+/test-session.txt
+.superpowers/

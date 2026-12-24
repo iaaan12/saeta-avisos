@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: saeta-alert-bot
+    env: node
+    region: ohio
+    plan: free
+    healthCheckPath: /ready
+    buildCommand: npm ci && npm run build && npx prisma migrate deploy
+    startCommand: npm start
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: saeta-alert-db
+          property: connectionString
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_OWNER_CHAT_ID
+        sync: false
+      - key: APP_DATA_ENCRYPTION_KEY
+        sync: false
+      - key: PUBLIC_BASE_URL
+        value: https://tu-servicio.onrender.com
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: CEREBRAS_API_KEY
+        sync: false
+      - key: CEREBRAS_MODEL
+        value: gpt-oss-120b
+      - key: AI_PRIMARY_PROVIDER
+        value: nvidia
+      - key: AI_FALLBACK_PROVIDER
+        value: gemini
+      - key: AI_TEST_PROVIDER
+        value: nvidia
+      - key: AUTO_SYNC_CATALOG_ON_STARTUP
+        value: "true"
+
+databases:
+  - name: saeta-alert-db
+    region: ohio
+    plan: free

@@ -1,0 +1,63 @@
+{
+  "name": "saeta-alert",
+  "version": "2.0.0",
+  "description": "Alertas personales por Telegram para colectivos SAETA (Salta, Argentina)",
+  "main": "dist/main.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx src/main.ts",
+    "bot": "tsx src/main-bot.ts",
+    "scheduler": "tsx src/main-scheduler.ts",
+    "sync:lineas": "tsx src/sync/sync-lineas.ts",
+    "sync:paradas": "tsx src/sync/sync-paradas.ts",
+    "sync:all": "tsx src/sync/sync-all.ts",
+    "lineas": "tsx src/scripts/list-lineas.ts",
+    "test:telegram": "tsx src/scripts/test-telegram.ts",
+    "test:bot-local": "tsx src/scripts/start-test-app.ts",
+    "test:ai": "npm run test:nvidia",
+    "test:ai-stress": "npm run test:nvidia-stress",
+    "test:nvidia": "tsx src/scripts/test-nvidia.ts",
+    "test:nvidia-stress": "tsx src/scripts/stress-test-nvidia.ts",
+    "test:assistant-tools": "tsx src/scripts/test-assistant-tools.ts",
+    "test:adversarial": "tsx src/scripts/test-adversarial-flows.ts",
+    "test:production-smoke": "tsx src/scripts/test-production-smoke.ts",
+    "test:unit": "tsx --test src/tests/unit/*.test.ts",
+    "test:integration": "tsx --test src/tests/integration/*.test.ts",
+    "test:ci": "npm run test:unit && npm run test:integration && npm run build",
+    "test:startup": "tsx src/scripts/test-startup.ts",
+    "test:scheduler-config": "tsx src/scripts/test-scheduler-config.ts",
+    "test:nowait": "tsx src/scripts/test-nowait.ts",
+    "test:planb": "tsx src/scripts/test-planb.ts",
+    "test:rich": "tsx src/scripts/test-rich-responses.ts",
+    "test:destination": "tsx src/scripts/test-destination-recommendation.ts",
+    "test:math": "tsx src/scripts/test-math.ts",
+    "test:locations": "tsx src/scripts/test-locations.ts",
+    "test:eta-stress": "tsx src/scripts/test-eta-stress.ts",
+    "db:migrate": "prisma migrate dev",
+    "db:migrate-sensitive": "tsx src/scripts/migrate-sensitive-data.ts --check",
+    "db:migrate-sensitive:apply": "tsx src/scripts/migrate-sensitive-data.ts --apply",
+    "db:prepare-access": "tsx src/scripts/prepare-access-migration.ts --check",
+    "db:prepare-access:apply": "tsx src/scripts/prepare-access-migration.ts --apply",
+    "db:studio": "prisma studio",
+    "build": "npx prisma generate && tsc",
+    "start": "npx prisma migrate deploy && node dist/main.js"
+  },
+  "dependencies": {
+    "@google/genai": "^2.10.0",
+    "@prisma/client": "^6.9.0",
+    "@turf/turf": "^7.2.0",
+    "dotenv": "^16.5.0",
+    "node-telegram-bot-api": "^1.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "prisma": "^6.9.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0"
+  },
+  "overrides": {
+    "deepmerge-ts": "^8.0.0"
+  }
+}

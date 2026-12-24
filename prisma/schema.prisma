@@ -1,0 +1,354 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AuthorizedUserRole {
+  OWNER
+  USER
+}
+
+enum AuthorizedUserStatus {
+  PENDING
+  ACTIVE
+  REVOKED
+  SCHEDULED_FOR_DELETION
+}
+
+enum PendingActionStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+  FAILED
+}
+
+enum ToolExecutionStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum AlertDeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum BusWatchStatus {
+  ACTIVE
+  NOTIFIED
+  CANCELLED
+  EXPIRED
+  FAILED
+}
+
+model Linea {
+  id          Int      @id @default(autoincrement())
+  codLinea    String   @unique
+  descripcion String
+  grupo       String?
+  pathGrupo   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  paradas     Parada[]
+  nodosRuta   NodoRuta[]
+  posiciones  BusPosition[]
+}
+
+model Parada {
+  id                Int      @id @default(autoincrement())
+  codLinea          String
+  codigoParada      String
+  descripcionParada String
+  lat               Float
+  lng               Float
+  orden             Int
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  linea             Linea    @relation(fields: [codLinea], references: [codLinea])
+
+  @@unique([codLinea, codigoParada])
+  @@index([codLinea])
+}
+
+model NodoRuta {
+  id                Int      @id @default(autoincrement())
+  codLinea          String
+  lat               Float
+  lng               Float
+  orden             Int
+  esParada          Boolean  @default(false)
+
+  linea             Linea    @relation(fields: [codLinea], references: [codLinea])
+
+  @@index([codLinea, orden])
+}
+
+model BusPosition {
+  id                 Int      @id @default(autoincrement())
+  codLinea           String
+  nombreLinea        String?
+  interno            String
+  lat                Float
+  lng                Float
+  orientacion        Float?
+  proximaParada      String?
+  vehiculoRampa      Boolean?
+  vehiculoNoVisibles Boolean?
+  timestamp          DateTime @default(now())
+
+  linea              Linea?   @relation(fields: [codLinea], references: [codLinea])
+
+  @@index([codLinea])
+  @@index([interno])
+  @@index([timestamp])
+  @@index([codLinea, interno, timestamp])
+}
+
+model UserConfig {
+  id                   Int      @id @default(autoincrement())
+  telegramChatId       String   @unique
+  monitorAllLines      Boolean  @default(false)
+  selectedLineCodesJson String  @default("[]")
+  selectedStopsJson    String   @default("{}")
+  temporaryStopsJson   String   @default("{}")
+  currentLocationLat   Float?
+  currentLocationLng   Float?
+  currentLocationUpdatedAt DateTime?
+  pendingDestinationQuery String?
+  pendingDestinationUpdatedAt DateTime?
+  pendingBusWatchLine String?
+  pendingBusWatchInternal String?
+  pendingBusWatchUpdatedAt DateTime?
+  walkingTimeMinutes   Float    @default(5)
+  safetyMarginMinutes  Float    @default(1.5)
+  recurringAlertsEnabled Boolean @default(false)
+  alertsPaused         Boolean  @default(false)
+  targetTime           String?
+  pendingRecurringAlertLine String?
+  pendingRecurringAlertUpdatedAt DateTime?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model AlertState {
+  id             Int      @id @default(autoincrement())
+  telegramChatId String
+  codLinea       String
+  interno        String
+  lastAlertAt    DateTime
+  etaAtAlert     Float?
+
+  @@unique([telegramChatId, codLinea, interno])
+  @@index([telegramChatId])
+}
+
+model StopPassage {
+  id                 Int      @id @default(autoincrement())
+  codLinea           String
+  nombreLinea        String?
+  codigoParada       String
+  descripcionParada  String?
+  interno            String
+  passedAt           DateTime
+  progressKm         Float?
+  createdAt          DateTime @default(now())
+
+  @@index([codLinea])
+  @@index([codigoParada])
+  @@index([passedAt])
+  @@index([codLinea, codigoParada, passedAt])
+}
+
+model StopRouteProgress {
+  id            Int      @id @default(autoincrement())
+  codLinea      String
+  codigoParada  String
+  progressKm    Float
+  lat           Float
+  lng           Float
+  descripcion   String?
+  updatedAt     DateTime @updatedAt
+
+  @@unique([codLinea, codigoParada])
+}
+
+model BusTrackingState {
+  id            Int      @id @default(autoincrement())
+  codLinea      String
+  interno       String
+  lastLat       Float
+  lastLng       Float
+  lastProgressKm Float?
+  speedKmh      Float?
+  lastChangedAt DateTime
+  lastSeenAt    DateTime
+  createdAt     DateTime @default(now())
+
+  @@unique([codLinea, interno])
+}
+
+model SaetaCard {
+  id              Int      @id @default(autoincrement())
+  telegramChatId  String
+  numeroTarjeta   String
+  numeroLookupHash String?
+  numeroLast4      String?
+  alias           String?
+  saldoManual     Float?
+  fechaSaldoManual DateTime?
+  saldoManualNota String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([telegramChatId, numeroTarjeta])
+  @@unique([telegramChatId, numeroLookupHash])
+  @@index([telegramChatId])
+}
+
+model PendingSaldoQuery {
+  id              Int      @id @default(autoincrement())
+  telegramChatId  String
+  numeroTarjeta   String
+  sessionCookie   String
+  captchaCacheKey String?
+  createdAt       DateTime @default(now())
+  expiresAt       DateTime
+
+  @@index([telegramChatId])
+  @@index([expiresAt])
+}
+
+model SaldoQueryLog {
+  id              Int      @id @default(autoincrement())
+  telegramChatId  String
+  numeroMasked    String
+  success         Boolean
+  estadoTarjeta   String?
+  tipoTarjeta     String?
+  fechaSaldo      String?
+  errorMessage    String?
+  createdAt       DateTime @default(now())
+
+  @@index([telegramChatId])
+  @@index([createdAt])
+}
+
+model AuthorizedUser {
+  id                    Int                  @id @default(autoincrement())
+  telegramChatId        String               @unique
+  telegramUsername      String?
+  telegramDisplayName   String?
+  role                  AuthorizedUserRole   @default(USER)
+  status                AuthorizedUserStatus @default(PENDING)
+  requestedAt           DateTime             @default(now())
+  lastRequestNotifiedAt DateTime?
+  approvedAt            DateTime?
+  approvedByChatId      String?
+  revokedAt             DateTime?
+  deleteAfter           DateTime?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+
+  @@index([status])
+  @@index([deleteAfter])
+}
+
+model PendingAction {
+  id                String              @id @default(uuid())
+  telegramChatId    String
+  requestedByChatId String
+  actionType        String
+  payloadEncrypted  String
+  payloadHash       String
+  status            PendingActionStatus @default(PENDING)
+  expiresAt         DateTime
+  confirmedAt       DateTime?
+  confirmedByChatId String?
+  errorMessage      String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([telegramChatId, status])
+  @@index([expiresAt])
+}
+
+model ConversationSession {
+  id               Int      @id @default(autoincrement())
+  telegramChatId   String   @unique
+  historyEncrypted String
+  provider         String?
+  lastTurnId       String?
+  expiresAt        DateTime
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([expiresAt])
+}
+
+model ToolExecution {
+  id              String              @id @default(uuid())
+  turnId          String
+  telegramChatId  String
+  fingerprint     String               @unique
+  toolName        String
+  status          ToolExecutionStatus @default(RUNNING)
+  resultEncrypted String?
+  errorMessage    String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@index([turnId])
+  @@index([telegramChatId, createdAt])
+}
+
+model RuntimeState {
+  key       String   @id
+  valueJson String
+  updatedAt DateTime @updatedAt
+}
+
+model AlertDelivery {
+  id             String              @id @default(uuid())
+  idempotencyKey String              @unique
+  telegramChatId String
+  codLinea       String
+  interno        String
+  status         AlertDeliveryStatus @default(PENDING)
+  errorMessage   String?
+  attemptedAt    DateTime            @default(now())
+  sentAt         DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([telegramChatId, createdAt])
+  @@index([status, attemptedAt])
+}
+
+model BusWatch {
+  id               String         @id @default(uuid())
+  telegramChatId   String
+  codLinea         String
+  interno          String
+  codigoParada     String
+  thresholdMinutes Float          @default(5)
+  status           BusWatchStatus @default(ACTIVE)
+  activeKey        String?        @unique
+  expiresAt        DateTime
+  notifiedAt       DateTime?
+  cancelledAt      DateTime?
+  errorMessage     String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([telegramChatId, status])
+  @@index([codLinea, interno, status])
+  @@index([status, expiresAt])
+}

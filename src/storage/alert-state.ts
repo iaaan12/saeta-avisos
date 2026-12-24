@@ -1,0 +1,4 @@
+import prisma from './prisma.js';
+export async function shouldAlert(telegramChatId: string, codLinea: string, interno: string, cooldownMinutes: number) { const state = await prisma.alertState.findUnique({ where: { telegramChatId_codLinea_interno: { telegramChatId, codLinea, interno } } }); if (!state) return true; return (Date.now() - state.lastAlertAt.getTime()) > cooldownMinutes * 60000; }
+export async function upsertAlertState(telegramChatId: string, codLinea: string, interno: string, etaAtAlert: number) { await prisma.alertState.upsert({ where: { telegramChatId_codLinea_interno: { telegramChatId, codLinea, interno } }, update: { lastAlertAt: new Date(), etaAtAlert }, create: { telegramChatId, codLinea, interno, lastAlertAt: new Date(), etaAtAlert } }); }
+export async function cleanOldAlerts(hours: number) { await prisma.alertState.deleteMany({ where: { lastAlertAt: { lt: new Date(Date.now() - hours * 3600000) } } }); }
