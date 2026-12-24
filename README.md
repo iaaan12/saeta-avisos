@@ -1,3 +1,5 @@
+![SAETA Avisos: bot de Telegram para colectivos](.github/cover.webp)
+
 # SAETA Avisos
 
 [![CI](https://github.com/iaaan12/saeta-avisos/actions/workflows/ci.yml/badge.svg)](https://github.com/iaaan12/saeta-avisos/actions/workflows/ci.yml)
